@@ -1767,6 +1767,575 @@ function PracticeVerbe({ onStar }) {
 }
 
 // ============================================================================
+// MODULE 3 : MAJUSCULE, POINT & MOTS COLLÉS
+// ============================================================================
+
+function LessonPhrase({ onStart }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-5 space-y-2">
+          <div className="text-lg font-black text-sky-900">
+            1. La majuscule et le point
+          </div>
+          <p className="text-sm font-medium text-sky-950">
+            Une phrase commence toujours par une{" "}
+            <strong className="text-rose-600">majuscule</strong> et se termine
+            par un <strong className="text-rose-600">point</strong> (., ? ou !).
+          </p>
+          <p className="bg-white rounded-xl p-3 font-bold text-slate-800 border border-sky-200">
+            <span className="text-rose-600 text-xl font-black">L</span>e hibou
+            est perché dans l'arbre
+            <span className="text-rose-600 text-xl font-black">.</span>
+          </p>
+        </div>
+
+        <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl p-5 space-y-2">
+          <div className="text-lg font-black text-blue-900">
+            2. Séparer et compter les mots
+          </div>
+          <p className="text-sm font-medium text-blue-950">
+            Entre chaque mot, il faut laisser un <strong>espace</strong>. Chaque
+            petit mot (le, la, un, de, à, et...) compte aussi !
+          </p>
+          <p className="bg-white rounded-xl p-3 font-bold text-slate-800 border border-blue-200">
+            ilpédalevite →{" "}
+            <span className="text-emerald-700">Il pédale vite.</span> (3 mots)
+          </p>
+        </div>
+      </div>
+
+      <button
+        onClick={onStart}
+        className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-2xl shadow-md text-lg flex items-center justify-center gap-2 mx-auto transition"
+      >
+        <Gamepad2 className="w-6 h-6" /> Je m'entraîne avec les phrases !
+      </button>
+    </div>
+  );
+}
+
+function PracticePhrase({ onStar }) {
+  const [idx, setIdx] = useState(0);
+  const [inputVal, setInputVal] = useState("");
+  const [feedback, setFeedback] = useState(null);
+  const current = PHRASE_EXERCISES[idx % PHRASE_EXERCISES.length];
+
+  const normalize = (str) => str.trim().replace(/\s+/g, " ");
+
+  const handleCheckText = (e) => {
+    e.preventDefault();
+    if (normalize(inputVal) === normalize(current.expected)) {
+      setFeedback({
+        ok: true,
+        msg: "Parfait ! Majuscule, espaces et point sont parfaits !",
+      });
+      onStar();
+    } else {
+      setFeedback({ ok: false, msg: current.hint });
+    }
+  };
+
+  const handleCountChoice = (num) => {
+    if (num === current.answer) {
+      setFeedback({
+        ok: true,
+        msg: `Bravo ! Il y a bien ${current.answer} mots dans cette phrase !`,
+      });
+      onStar();
+    } else {
+      setFeedback({ ok: false, msg: current.hint });
+    }
+  };
+
+  const next = () => {
+    setFeedback(null);
+    setInputVal("");
+    setIdx((prev) => (prev + 1) % PHRASE_EXERCISES.length);
+  };
+
+  return (
+    <div className="space-y-6 max-w-2xl mx-auto text-center">
+      <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        Exercice {idx + 1} sur {PHRASE_EXERCISES.length}
+      </div>
+
+      {current.type === "count" ? (
+        <>
+          <p className="font-bold text-slate-600">
+            Combien y a-t-il de mots dans cette phrase ?
+          </p>
+          <div className="bg-sky-50 border-2 border-sky-200 rounded-3xl p-6">
+            <p className="text-xl sm:text-2xl font-extrabold text-slate-800">
+              « {current.sentence} »
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {current.options.map((n) => (
+              <button
+                key={n}
+                onClick={() => handleCountChoice(n)}
+                className="py-4 rounded-2xl bg-white hover:bg-sky-100 border-2 border-slate-200 hover:border-sky-400 font-black text-2xl text-slate-800 shadow-sm transition"
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <form onSubmit={handleCheckText} className="space-y-4">
+          <p className="font-bold text-slate-600">
+            {current.type === "split"
+              ? "Sépare les mots collés et ajoute la majuscule et le point :"
+              : "Recopie en ajoutant les majuscules et les points :"}
+          </p>
+          <div className="bg-sky-50 border-2 border-sky-200 rounded-3xl p-5">
+            <p className="text-lg sm:text-xl font-black text-sky-950 break-words">
+              {current.type === "split" ? current.glued : current.broken}
+            </p>
+          </div>
+          <input
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            placeholder="Écris la phrase corrigée ici..."
+            className="w-full px-4 py-3.5 rounded-2xl border-2 border-sky-200 focus:border-sky-500 focus:outline-none text-base sm:text-lg font-bold text-slate-800 text-center"
+          />
+          <button
+            type="submit"
+            className="px-8 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-black text-base shadow-md transition"
+          >
+            Vérifier ma phrase
+          </button>
+        </form>
+      )}
+
+      {feedback && (
+        <div
+          className={`rounded-2xl p-4 flex items-center justify-between gap-3 text-left ${
+            feedback.ok
+              ? "bg-emerald-50 border-2 border-emerald-300 text-emerald-900"
+              : "bg-rose-50 border-2 border-rose-300 text-rose-900"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            {feedback.ok ? (
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            ) : (
+              <XCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+            )}
+            <p className="font-bold text-sm sm:text-base">{feedback.msg}</p>
+          </div>
+          {feedback.ok && (
+            <button
+              onClick={next}
+              className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm shrink-0 hover:bg-emerald-700"
+            >
+              Suivant →
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 4 : LE GROUPE NOMINAL (GN)
+// ============================================================================
+
+function LessonGN({ onStart }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-orange-50 border-2 border-orange-300 rounded-2xl p-5">
+          <div className="text-lg font-black text-orange-800 mb-2">
+            🟠 Déterminant
+          </div>
+          <p className="text-sm font-medium text-orange-950">
+            Le petit mot placé devant le nom :{" "}
+            <strong>un, une, des, le, la, les, mon, ta, ses, cette...</strong>
+          </p>
+        </div>
+
+        <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl p-5">
+          <div className="text-lg font-black text-blue-800 mb-2">🔵 Nom</div>
+          <p className="text-sm font-medium text-blue-950">
+            Le chef du groupe ! C'est une personne, un animal ou une chose :{" "}
+            <strong>tête, fête, lunettes, jouet...</strong>
+          </p>
+        </div>
+
+        <div className="bg-purple-50 border-2 border-purple-300 rounded-2xl p-5">
+          <div className="text-lg font-black text-purple-800 mb-2">
+            🟣 Adjectif
+          </div>
+          <p className="text-sm font-medium text-purple-950">
+            Il dit comment est le nom :{" "}
+            <strong>belle, jolies, petit, zébrées...</strong>
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-violet-50 border-2 border-violet-200 rounded-2xl p-5 text-center">
+        <p className="text-sm font-bold text-violet-700 mb-2">
+          Exemple avec les couleurs de la maîtresse :
+        </p>
+        <div className="flex flex-wrap justify-center gap-2 text-xl font-black">
+          <span className="bg-orange-200 text-orange-950 px-3 py-1 rounded-xl">
+            ses
+          </span>
+          <span className="bg-purple-200 text-purple-950 px-3 py-1 rounded-xl">
+            jolies
+          </span>
+          <span className="bg-blue-200 text-blue-950 px-3 py-1 rounded-xl">
+            lunettes
+          </span>
+          <span className="bg-purple-200 text-purple-950 px-3 py-1 rounded-xl">
+            zébrées
+          </span>
+        </div>
+      </div>
+
+      <button
+        onClick={onStart}
+        className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-2xl shadow-md text-lg flex items-center justify-center gap-2 mx-auto transition"
+      >
+        <Gamepad2 className="w-6 h-6" /> Sortir mes 3 crayons de couleur !
+      </button>
+    </div>
+  );
+}
+
+function PracticeGN({ onStar }) {
+  const [mode, setMode] = useState("color"); // 'color' | 'identify'
+  const [idx, setIdx] = useState(0);
+  const [brush, setBrush] = useState("det"); // 'det' | 'nom' | 'adj'
+  const [colors, setColors] = useState({});
+  const [feedback, setFeedback] = useState(null);
+
+  const colorList = GN_COLOR_EXERCISES[idx % GN_COLOR_EXERCISES.length];
+  const idItem = GN_IDENTIFY_EXERCISES[idx % GN_IDENTIFY_EXERCISES.length];
+
+  const handlePaint = (wordIndex) => {
+    setColors((prev) => ({ ...prev, [wordIndex]: brush }));
+    setFeedback(null);
+  };
+
+  const checkColors = () => {
+    const allRight = colorList.words.every((w, i) => colors[i] === w.role);
+    if (allRight) {
+      setFeedback({
+        ok: true,
+        msg: "Bravo ! Tous les mots ont la bonne couleur !",
+      });
+      onStar();
+    } else {
+      setFeedback({
+        ok: false,
+        msg: "Regarde bien : Orange = déterminant, Bleu = nom (objet/personne), Violet = adjectif (comment il est).",
+      });
+    }
+  };
+
+  const handleIdentify = (choice) => {
+    if (choice === idItem.isGN) {
+      setFeedback({
+        ok: true,
+        msg: idItem.isGN
+          ? "Oui ! C'est bien un groupe nominal !"
+          : "Exact ! Ce n'est pas un groupe nominal !",
+      });
+      onStar();
+    } else {
+      setFeedback({
+        ok: false,
+        msg: idItem.isGN
+          ? "Il y a un déterminant et un nom : c'est bien un GN !"
+          : "Un mot tout seul ou un verbe conjugué n'est pas un groupe nominal.",
+      });
+    }
+  };
+
+  const next = () => {
+    setFeedback(null);
+    setColors({});
+    setIdx((prev) => prev + 1);
+  };
+
+  const roleStyle = (r) => {
+    if (r === "det") return "bg-orange-200 border-orange-500 text-orange-950";
+    if (r === "nom") return "bg-blue-200 border-blue-500 text-blue-950";
+    if (r === "adj") return "bg-purple-200 border-purple-500 text-purple-950";
+    return "bg-white border-slate-300 text-slate-800";
+  };
+
+  return (
+    <div className="space-y-6 max-w-2xl mx-auto text-center">
+      <div className="flex justify-center gap-2">
+        <button
+          onClick={() => {
+            setMode("color");
+            setIdx(0);
+            setColors({});
+            setFeedback(null);
+          }}
+          className={`px-4 py-2 rounded-xl font-bold text-sm ${mode === "color" ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600"}`}
+        >
+          Colorier le GN
+        </button>
+        <button
+          onClick={() => {
+            setMode("identify");
+            setIdx(0);
+            setFeedback(null);
+          }}
+          className={`px-4 py-2 rounded-xl font-bold text-sm ${mode === "identify" ? "bg-violet-600 text-white" : "bg-slate-100 text-slate-600"}`}
+        >
+          GN ou pas GN ?
+        </button>
+      </div>
+
+      {mode === "color" ? (
+        <>
+          <p className="font-bold text-slate-600">
+            1. Choisis un crayon, puis clique sur les mots :
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <button
+              onClick={() => setBrush("det")}
+              className={`px-4 py-2 rounded-xl font-bold border-2 transition ${brush === "det" ? "bg-orange-400 text-white border-orange-600 scale-105" : "bg-orange-50 text-orange-800 border-orange-200"}`}
+            >
+              🟠 Déterminant
+            </button>
+            <button
+              onClick={() => setBrush("nom")}
+              className={`px-4 py-2 rounded-xl font-bold border-2 transition ${brush === "nom" ? "bg-blue-500 text-white border-blue-700 scale-105" : "bg-blue-50 text-blue-800 border-blue-200"}`}
+            >
+              🔵 Nom
+            </button>
+            <button
+              onClick={() => setBrush("adj")}
+              className={`px-4 py-2 rounded-xl font-bold border-2 transition ${brush === "adj" ? "bg-purple-500 text-white border-purple-700 scale-105" : "bg-purple-50 text-purple-800 border-purple-200"}`}
+            >
+              🟣 Adjectif
+            </button>
+          </div>
+
+          <div className="bg-slate-50 border-2 border-slate-200 rounded-3xl p-6 flex flex-wrap justify-center gap-3">
+            {colorList.words.map((w, i) => (
+              <button
+                key={`${idx}-${i}`}
+                onClick={() => handlePaint(i)}
+                className={`px-5 py-3 rounded-2xl border-2 font-black text-xl transition shadow-sm ${roleStyle(colors[i])}`}
+              >
+                {w.text}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={checkColors}
+            className="px-8 py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-black text-base shadow-md transition"
+          >
+            Vérifier mes couleurs
+          </button>
+        </>
+      ) : (
+        <>
+          <p className="font-bold text-slate-600">
+            Est-ce un groupe nominal (GN) ?
+          </p>
+          <div className="bg-violet-50 border-2 border-violet-200 rounded-3xl p-6">
+            <p className="text-2xl sm:text-3xl font-black text-violet-950">
+              « {idItem.text} »
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <button
+              onClick={() => handleIdentify(true)}
+              className="py-4 rounded-2xl bg-emerald-200 hover:bg-emerald-300 text-emerald-950 font-black text-lg border-b-4 border-emerald-400 transition"
+            >
+              ✅ Oui, c'est un GN
+            </button>
+            <button
+              onClick={() => handleIdentify(false)}
+              className="py-4 rounded-2xl bg-rose-200 hover:bg-rose-300 text-rose-950 font-black text-lg border-b-4 border-rose-400 transition"
+            >
+              ❌ Non, pas un GN
+            </button>
+          </div>
+        </>
+      )}
+
+      {feedback && (
+        <div
+          className={`rounded-2xl p-4 flex items-center justify-between gap-3 text-left ${
+            feedback.ok
+              ? "bg-emerald-50 border-2 border-emerald-300 text-emerald-900"
+              : "bg-rose-50 border-2 border-rose-300 text-rose-900"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            {feedback.ok ? (
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            ) : (
+              <XCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+            )}
+            <p className="font-bold text-sm sm:text-base">{feedback.msg}</p>
+          </div>
+          {feedback.ok && (
+            <button
+              onClick={next}
+              className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm shrink-0 hover:bg-emerald-700"
+            >
+              Suivant →
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
+// MODULE 5 : LES PRONOMS SUJETS (IL, ILS, ELLE, ELLES)
+// ============================================================================
+
+function LessonPronoms({ onStart }) {
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+        <div className="bg-sky-50 border-2 border-sky-300 rounded-2xl p-4">
+          <div className="text-2xl font-black text-sky-800">il</div>
+          <p className="text-xs font-bold text-sky-900 mt-1">
+            1 garçon / masculin seul
+          </p>
+        </div>
+        <div className="bg-blue-50 border-2 border-blue-300 rounded-2xl p-4">
+          <div className="text-2xl font-black text-blue-800">ils</div>
+          <p className="text-xs font-bold text-blue-900 mt-1">
+            Plusieurs (ou garçon + fille)
+          </p>
+        </div>
+        <div className="bg-pink-50 border-2 border-pink-300 rounded-2xl p-4">
+          <div className="text-2xl font-black text-pink-800">elle</div>
+          <p className="text-xs font-bold text-pink-900 mt-1">
+            1 fille / féminin seule
+          </p>
+        </div>
+        <div className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4">
+          <div className="text-2xl font-black text-rose-800">elles</div>
+          <p className="text-xs font-bold text-rose-900 mt-1">
+            Plusieurs filles / féminin
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-sm sm:text-base font-bold text-emerald-950 text-center">
+        💡 Astuce magique : <strong>Jérémy et Louise</strong> = un garçon + une
+        fille = toujours <strong>ils</strong> !
+      </div>
+
+      <button
+        onClick={onStart}
+        className="w-full sm:w-auto px-8 py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-2xl shadow-md text-lg flex items-center justify-center gap-2 mx-auto transition"
+      >
+        <Gamepad2 className="w-6 h-6" /> Remplacer les sujets !
+      </button>
+    </div>
+  );
+}
+
+function PracticePronoms({ onStar }) {
+  const [idx, setIdx] = useState(0);
+  const [feedback, setFeedback] = useState(null);
+  const current = PRONOMS_EXERCISES[idx % PRONOMS_EXERCISES.length];
+
+  const handleChoice = (p) => {
+    if (p === current.answer) {
+      setFeedback({
+        ok: true,
+        msg: `Bravo ! On remplace par « ${current.answer} » !`,
+      });
+      onStar();
+    } else {
+      setFeedback({ ok: false, msg: current.hint });
+    }
+  };
+
+  const next = () => {
+    setFeedback(null);
+    setIdx((prev) => (prev + 1) % PRONOMS_EXERCISES.length);
+  };
+
+  return (
+    <div className="space-y-6 max-w-2xl mx-auto text-center">
+      <div className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        Exercice {idx + 1} sur {PRONOMS_EXERCISES.length}
+      </div>
+
+      <div className="bg-emerald-50 border-2 border-emerald-200 rounded-3xl p-6 sm:p-8 space-y-2">
+        <p className="text-xs font-bold text-emerald-700 uppercase">
+          Par quel pronom remplacer le sujet ?
+        </p>
+        <p className="text-2xl sm:text-3xl font-black text-emerald-950">
+          {current.subjectOnly ? (
+            <>
+              <span className="underline decoration-emerald-500 decoration-4">
+                {current.subjectOnly}
+              </span>
+              {current.subject.slice(current.subjectOnly.length)}
+            </>
+          ) : (
+            current.subject
+          )}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {["il", "ils", "elle", "elles"].map((p) => (
+          <button
+            key={p}
+            onClick={() => handleChoice(p)}
+            className="py-4 rounded-2xl bg-white hover:bg-emerald-100 border-2 border-slate-200 hover:border-emerald-500 font-black text-2xl text-slate-800 shadow-sm transition"
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      {feedback && (
+        <div
+          className={`rounded-2xl p-4 flex items-center justify-between gap-3 text-left ${
+            feedback.ok
+              ? "bg-emerald-50 border-2 border-emerald-300 text-emerald-900"
+              : "bg-rose-50 border-2 border-rose-300 text-rose-900"
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            {feedback.ok ? (
+              <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            ) : (
+              <XCircle className="w-6 h-6 text-rose-600 shrink-0 mt-0.5" />
+            )}
+            <p className="font-bold text-sm sm:text-base">{feedback.msg}</p>
+          </div>
+          {feedback.ok && (
+            <button
+              onClick={next}
+              className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm shrink-0 hover:bg-emerald-700"
+            >
+              Suivant →
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================================
 // MODULE 6 : LES TYPES DE PHRASES & LA PONCTUATION
 // ============================================================================
 
